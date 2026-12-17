@@ -44,10 +44,9 @@ defmodule Unzip.FileBuffer do
 
     if end_pos > buffer_end_pos do
       new_buffer_end_pos = min(buffer.limit, max(buffer_end_pos + buffer.buffer_size, end_pos))
-      chunk_size = new_buffer_end_pos - buffer.buffer_position
+      chunk_size = new_buffer_end_pos - buffer_end_pos
 
-      with {:ok, binary} <-
-             pread(buffer.file, buffer.buffer_position + byte_size(buffer.buffer), chunk_size) do
+      with {:ok, binary} <- pread(buffer.file, buffer_end_pos, chunk_size) do
         buffer = %FileBuffer{buffer | buffer: buffer.buffer <> binary}
         {:ok, binary_part(buffer.buffer, 0, min(size, byte_size(buffer.buffer))), buffer}
       end

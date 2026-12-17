@@ -99,6 +99,17 @@ defmodule Unzip.BitstringTest do
     end
   end
 
+  test "central directory read in several chunks" do
+    name = fn i -> "articles/#{String.duplicate("a", 50)}/#{i}.md" end
+    files = for i <- 1..479, do: {String.to_charlist(name.(i)), "#{i}"}
+    {:ok, {_name, zip}} = :zip.create(~c"many.zip", files, [:memory])
+
+    {:ok, file} = Unzip.new(zip)
+
+    assert length(Unzip.list_entries(file)) == 479
+    assert "479" = Unzip.file_stream!(file, name.(479)) |> Enum.join()
+  end
+
   describe "handling zip bomb" do
     test "full overlapping range" do
       {:error, "Invalid zip file, found overlapping zip entries"} =
