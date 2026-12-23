@@ -1,7 +1,7 @@
 defmodule Unzip.MixProject do
   use Mix.Project
 
-  @version "0.13.0"
+  @version "0.13.1"
   @scm_url "https://github.com/akash-akya/unzip"
 
   def project do
